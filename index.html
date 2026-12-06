@@ -1,6 +1,4 @@
-
 <!DOCTYPE html>
-
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8"/>
@@ -832,7 +830,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .teaching-intro p,.small-note,.lab-note{color:#475569}
 #distributionCanvas,#barrierCanvas,.teaching-chart{background:#fff;border-color:#dbe4f0}
 [hidden]{display:none!important}
-</style></head>
+</style><style>.paired-plots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.paired-plots>div{min-width:0;border:1px solid var(--border);border-radius:12px;padding:10px}.paired-plots h3{font-size:.9rem}.pair-canvas{width:100%;height:280px}.pair-legend{justify-content:flex-start;margin:12px 0}.right-column{min-width:0}.result-view-button.active{background:#194d83!important}@media(max-width:720px){.paired-plots{grid-template-columns:1fr}} </style></head>
 <body>
 <header>
 <div class="header-inner">
@@ -873,12 +871,12 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 <span>活化能 E<sub>a</sub></span>
 <span class="value-pill" id="activationEnergyValue">53 kJ/mol</span>
 </label>
-<input id="activationEnergy" max="100" min="10" step="1" type="range" value="53"/>
+<input id="activationEnergy" max="150" min="10" step="any" type="range" value="53"/>
 <div class="range-labels">
 <span>10 kJ/mol</span>
-<span>100 kJ/mol</span>
+<span>150 kJ/mol</span>
 </div>
-</div>
+<div style="margin-top:14px"><label for="targetMode">兩倍速率條件</label><select id="targetMode"><option value="a">Arrhenius</option><option value="c">Collision Theory</option><option value="both">雙模型最佳近似</option></select><button class="reset-button" id="solveTarget" style="margin-top:8px" type="button">尋找 Q₁₀ = 2 的活化能</button><p aria-live="polite" class="small-note" id="solveStatus">固定起始溫度，反求活化能。</p></div></div>
 <div class="control-group">
 <label class="control-label" for="tolerance">
 <span>判斷容許誤差</span>
@@ -892,7 +890,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 </div>
 </div>
 <div class="experiment-tab-content" id="collisionParameterTab">
-<div class="mode-intro"><strong>② 探索碰撞機制</strong><span>選擇自由調整的分子模型，或觀看預設化學反應。</span></div><div class="subtab-buttons">
+<div class="mode-intro"><strong>② 探索碰撞機制</strong><span>調整分子性質，探索碰撞截面、相對速率及立體因子。</span></div><div class="subtab-buttons">
 <button class="subtab-button active" data-collision-tab="molecule" type="button">
               ⚛ 分子模型
             </button>
@@ -936,8 +934,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
               </p>
 </div>
 <div class="collision-animation-card">
-<div class="animation-title">分子碰撞動畫</div>
-<canvas height="210" id="collisionCanvas" width="600"></canvas>
+<div class="animation-title">碰撞物理量（硬球模型）</div>
+
 <div class="animation-data-grid">
 <div>
 <span>碰撞截面積 σ</span>
@@ -956,14 +954,12 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 <strong id="effectiveCollisionFraction">—</strong>
 </div>
 </div>
-<p class="small-note">
-                球體大小代表有效碰撞半徑，動畫速度依平均相對速率縮放。動畫為概念模型，不代表真實分子尺度與時間尺度。
-              </p>
+<p class="small-note">數值依硬球碰撞模型計算，不代表真實反應軌跡。</p>
 <div aria-live="polite" class="lesson-insight" id="lessonInsight">調整半徑，觀察碰撞截面積如何變化。</div><div class="lesson-takeaway">核心觀念：<b>碰撞頻率增加 ≠ 每次碰撞都能反應</b>。溫度與活化能決定能量門檻，立體因子表示取向修正。</div></div>
-</div>
+<article class="formula-card" style="margin-top:14px"><h3>能量依賴反應截面</h3><p class="small-note">Lecture 6，第 20–22 頁：只有中心連線方向的相對動能可用於此簡化模型。σᵣ = σ max(0, 1 − Eₐ/E)。</p><canvas class="pair-canvas" id="crossPlot"></canvas><p class="small-note">此圖為 line-of-centers 理論曲線，非實驗數據。立體因子是額外修正；harpoon reaction 的 P 可以大於 1，不能一律視為機率。</p><h3>絕對速率與倍率</h3><p class="small-note" id="physicalRate"></p><p class="small-note">固定 P、截面與質量時，它們會在 Q₁₀ 的比值中消去。</p></article></div>
 <!-- 實際反應 -->
 <div class="collision-tab-content" id="reactionPresetTab">
-<label class="control-label" for="reactionPreset">選擇預設反應</label><p class="small-note">選擇反應後，反應式、分子結構及動畫會同步更新。動力學數值須有明確文獻來源；此區的分子模型僅用於結構教學。</p>
+<label class="control-label" for="reactionPreset">選擇預設反應</label><p class="small-note">反應式僅供認識反應類型，未核實的動力學參數不作為實驗預測。</p>
 <select id="reactionPreset"><option value="methanation">CO + 3H₂ → CH₄ + H₂O（甲烷化）</option>
 <option value="naCl2">Na + Cl₂ → NaCl + Cl</option>
 <option value="kBr2">K + Br₂ → KBr + Br</option>
@@ -983,7 +979,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 <span class="reaction-arrow">→</span>
 <div id="reactionProducts"></div>
 </div>
-</div><div class="collision-animation-card"><div class="animation-title">實際反應動畫（示意）</div><canvas aria-label="反應物靠近、接觸、產物形成的循環動畫" height="230" id="reactionCanvas" width="600"></canvas><div class="reaction-legend">球棒分子模型：紅＝O、白＝H、深灰＝C、藍＝N；其他元素依模型著色</div><p class="small-note" id="reactionAnimationNote">甲烷化是催化多步驟過程；動畫僅表示總反應物與產物，不代表真正的分子碰撞路徑。</p></div>
+</div>
 <div class="reaction-information-grid">
 <div>
 <span>碰撞組合</span>
@@ -1002,9 +998,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 <strong id="presetStericFactor">—</strong>
 </div>
 </div>
-<div class="model-warning">模型提醒：甲烷化通常是催化表面多步驟反應，不能視為 CO 與 3 個 H₂ 的單一步硬球碰撞。下方質量、半徑及立體因子僅供教學示意，不是該反應的實測動力學參數。</div>
-<div aria-live="polite" class="lesson-takeaway" id="reactionAssumption">右側 Q₁₀ 由此反應的示範活化能計算；不同反應的真實動力學需要實驗資料。</div></div>
-</div><div aria-hidden="true" class="experiment-tab-content" hidden="hidden" id="labParameterTab"><div class="lab-intro"><strong>碰撞實驗室</strong><p>先預測，再觀察微觀碰撞；以下為簡化的隨機教學模型。</p></div><label class="lab-label">你認為升高溫度後，有效碰撞會如何變化？</label><div class="predict-row"><button data-predict="up" type="button">增加</button><button data-predict="same" type="button">不變</button><button data-predict="down" type="button">減少</button></div><p class="lab-note" id="predictionFeedback">選擇你的預測，再按「開始模擬」。</p><div class="lab-controls"><button id="startSimulation" type="button">▶ 開始模擬</button><button id="pauseSimulation" type="button">Ⅱ 暫停</button><button id="resetSimulation" type="button">↺ 重置計數</button></div><canvas height="245" id="labCanvas"></canvas><div class="lab-stats"><div>總碰撞<strong id="collisionCount">0</strong></div><div>能量足夠<strong id="energeticCount">0</strong></div><div>有效碰撞<strong id="successCount">0</strong></div></div><div class="lab-outcome" id="collisionOutcome">按下開始後，將出現三種碰撞結果。</div><p class="lab-note">機率示意：能量門檻採 exp(−Eₐ/RT)，取向通過率採 P；此處的事件計數不是實際反應速率或分子動力學軌跡。</p></div><button class="reset-button compact-reset" id="resetButton" type="button">↺ 恢復預設設定</button></section>
+<div class="model-warning">反應式不一定代表基元反應。此處半徑及 P 為教學假設，並非實測參數。</div>
+<div aria-live="polite" class="lesson-takeaway" id="reactionAssumption">右側 Q₁₀ 使用獨立的理論參數。</div></div>
+</div><button class="reset-button compact-reset" id="resetButton" type="button">↺ 恢復預設設定</button></section>
 <!-- (2) 碰撞理論參數 -->
 <!-- (3) 理論公式 -->
 </aside>
@@ -1013,7 +1009,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 <!-- (4) 計算與判斷 -->
 <!-- (5) 圖表 -->
 <!-- (6) 思考與學習 -->
-<section class="panel unified-result-panel"><div class="section-heading"><span class="section-number">2</span><h2>計算、圖表與學習結果</h2></div><div class="result-view-buttons"><button class="result-view-button active" data-result-view="calculation" type="button">計算及判斷</button><button class="result-view-button" data-result-view="q10" type="button">Q₁₀ vs. Temp.</button><button class="result-view-button" data-result-view="k" type="button">k vs. Temp.</button><button class="result-view-button" data-result-view="requiredEa" type="button">目標活化能</button><button class="result-view-button" data-result-view="learning" type="button">思考與學習</button><button class="result-view-button" data-result-view="distribution" type="button">能量分布</button><button class="result-view-button" data-result-view="formula" type="button">理論公式</button></div><div class="result-view active" id="calculationView"><div class="results-grid">
+<section class="panel unified-result-panel"><div class="section-heading"><span class="section-number">2</span><h2>計算、圖表與學習結果</h2></div><div class="result-view-buttons"><button class="result-view-button active" data-result-view="calculation" type="button">計算及判斷</button><button class="result-view-button" data-result-view="q10" type="button">溫度影響</button><button class="result-view-button" data-result-view="k" type="button">活化能影響</button><button class="result-view-button" data-result-view="requiredEa" type="button">目標活化能</button><button class="result-view-button" data-result-view="learning" type="button">思考與學習</button><button class="result-view-button" data-result-view="distribution" type="button">能量分布</button><button class="result-view-button" data-result-view="formula" type="button">理論公式</button></div><div class="result-view active" id="calculationView"><div class="results-grid">
 <article class="result-card">
 <div class="result-label">Arrhenius Q<sub>10</sub></div>
 <div class="result-number" id="arrheniusQ10">—</div>
@@ -1050,7 +1046,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 </div><div class="criteria-box">
 <strong>判定標準：</strong>
             若模型的 Q<sub>10</sub> 落在 <span id="acceptedRange">—</span> 之間，即視為在目前容許誤差下符合 10°C rule。判定公式為 |Q<sub>10</sub> − 2| / 2 × 100% ≤ 容許誤差。
-          </div></div><div class="result-view" id="q10View"><h3>Q₁₀ vs. Temperature</h3><div id="sharedChartBody"><div class="chart-header">
+          </div></div><div class="result-view" id="q10View"><h3>固定活化能：溫度的影響</h3><p class="small-note" id="tempSummary"></p><div class="legend pair-legend"><span class="legend-item"><span class="legend-line" style="background:#174879"></span>Arrhenius</span><span class="legend-item"><span class="legend-line" style="background:#3C82BD"></span>Collision Theory</span></div><div class="paired-plots"><div><h3>相對速率常數（對數尺度）</h3><canvas class="pair-canvas" id="tempRate"></canvas></div><div><h3>Q₁₀ 倍率</h3><canvas class="pair-canvas" id="tempQ"></canvas></div></div><div class="chart-explanation">固定 Eₐ 時，升溫使 k 增加，但 Q₁₀ 下降。 虛線表示目前參數，Q₁₀ = 2 為目標線。</div></div><div class="result-view" id="kView"><h3>固定溫度：活化能的影響</h3><p class="small-note" id="eaSummary"></p><div class="legend pair-legend"><span class="legend-item"><span class="legend-line" style="background:#174879"></span>Arrhenius</span><span class="legend-item"><span class="legend-line" style="background:#3C82BD"></span>Collision Theory</span></div><div class="paired-plots"><div><h3>相對速率常數（對數尺度）</h3><canvas class="pair-canvas" id="eaRate"></canvas></div><div><h3>Q₁₀ 倍率</h3><canvas class="pair-canvas" id="eaQ"></canvas></div></div><div class="chart-explanation">固定 T 時，提高 Eₐ 使 k 下降，但 Q₁₀ 增加。 虛線表示目前參數，Q₁₀ = 2 為目標線。</div></div><div class="result-view" id="requiredEaView"><h3>Activation Energy Required for Q₁₀ = 2</h3><div id="sharedChartBody"><div class="chart-header">
 <div>
 <h3 id="chartTitle">Q₁₀ vs. Temperature</h3>
 <p class="small-note" id="chartSubtitle">
@@ -1060,7 +1056,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 <div class="legend" id="chartLegend"></div>
 </div><div class="canvas-container">
 <canvas id="mainChart"></canvas>
-</div><div class="chart-explanation" id="chartExplanation">—</div></div></div><div class="result-view" id="kView"><h3>Relative k vs. Temperature</h3></div><div class="result-view" id="requiredEaView"><h3>Activation Energy Required for Q₁₀ = 2</h3></div><div class="result-view" id="learningView"><div class="learning-summary">
+</div><div class="chart-explanation" id="chartExplanation">—</div></div></div><div class="result-view" id="learningView"><div class="learning-summary">
 <div class="learning-value">
 <div class="learning-value-label">目前起始溫度</div>
 <div class="learning-value-number" id="learningTemperature">—</div>
@@ -1105,7 +1101,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
                 </li>
 </ul>
 </div>
-</div></div><div class="result-view" id="distributionView"><h3>Maxwell–Boltzmann 平動能分布</h3><p class="small-note">以理想氣體三維平動能分布為例；綠色陰影表示超過示範能量門檻 Eₐ 的比例。真實反應還取決於取向、能量分配及反應機構。</p><canvas class="teaching-chart" height="340" id="distributionCanvas" width="780"></canvas><div class="lab-outcome" id="distributionInsight"></div></div><div aria-hidden="true" class="result-view" hidden="hidden" id="compareView"><h3>A / B 實驗比較</h3><p class="small-note">調整左側參數後，儲存 A 與 B 兩組設定，比較溫度、活化能、Q₁₀ 與相對速率常數。</p><div class="lab-controls"><button id="saveA" type="button">儲存實驗 A</button><button id="saveB" type="button">儲存實驗 B</button><button id="clearAB" type="button">清除比較</button></div><div class="compare-scroll" id="compareTable">尚未儲存實驗。請先設定左側參數。</div><p class="lab-note">相對速率以同一個參考值 A = 1 計算；不同反應的實測速率常數不能直接由此比較。</p></div><div class="result-view" id="formulaView">
+</div></div><div class="result-view" id="distributionView"><h3>Maxwell–Boltzmann 平動能分布</h3><p class="small-note">以理想氣體三維平動能分布為例；綠色陰影表示超過示範能量門檻 Eₐ 的比例。真實反應還取決於取向、能量分配及反應機構。</p><canvas class="teaching-chart" height="340" id="distributionCanvas" width="780"></canvas><div class="lab-outcome" id="distributionInsight"></div></div><div class="result-view" id="formulaView">
 <article class="formula-card">
 <h3>Arrhenius equation</h3>
 <div class="equation">k = A exp(−E<sub>a</sub>/RT)</div>
@@ -1133,7 +1129,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
               Q<sub>10</sub> = 2 代表溫度升高 10°C 後，速率常數約增加為原來的兩倍。
             </p>
 </article>
-</div></section></div>
+<article class="formula-card"><h3>完整碰撞理論（Lecture 6）</h3><div class="equation">k₂ = P Nₐ σ √(8RT/πμ) exp(−Eₐ/RT)</div><p class="formula-description">μ 為 kg/mol 的約化莫耳質量；σ 為 m²，k₂ 為 m³ mol⁻¹ s⁻¹。單分子碰撞頻率 z = σ⟨vᵣₑₗ⟩nᵦ，碰撞密度 Z = σ⟨vᵣₑₗ⟩nₐnᵦ（不同種類分子）。</p></article></div></section></div>
 </div>
 <div class="footer-note">
       本網頁採用簡化 collision model：k ∝ T<sup>1/2</sup> exp(−E<sub>a</sub>/RT)。圖中的 k 為相對速率常數，因為未指定實際前指數因子。
@@ -1342,7 +1338,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
       learningExplanation: $("learningExplanation")
     };
 
-    let activeChartType = "q10";
+    let activeChartType = "requiredEa";
     let chartHoverPoints = [];
     let animState = {
       xA: 120,
@@ -1428,7 +1424,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
       const stericP = Number(elements.stericFactor.value);
 
       elements.startTemperatureValue.textContent = `${tempC}°C`;
-      elements.activationEnergyValue.textContent = `${eaKj} kJ/mol`;
+      elements.activationEnergyValue.textContent = `${Number(eaKj.toFixed(3))} kJ/mol`;
       elements.toleranceValue.textContent = `±${tol}%`;
 
       elements.moleculeARadiusValue.textContent = `${rA} pm`;
@@ -1454,7 +1450,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
       elements.comparedTemperature.textContent = `${tempC}°C → ${tempC + DELTA_T}°C`;
       elements.requiredEaArrhenius.textContent = `${reqEaA.toFixed(1)} kJ/mol`;
       elements.requiredEaCollision.textContent = `${reqEaC.toFixed(1)} kJ/mol`;
-      elements.currentEa.textContent = `${eaKj} kJ/mol`;
+      elements.currentEa.textContent = `${Number(eaKj.toFixed(3))} kJ/mol`;
 
       const diffEa = eaKj - reqEaA;
       if (Math.abs(diffEa) < 0.5) {
@@ -1494,7 +1490,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 
       // Learning summary
       elements.learningTemperature.textContent = `${tempC}°C (${cToK(tempC).toFixed(1)} K)`;
-      elements.learningEa.textContent = `${eaKj} kJ/mol`;
+      elements.learningEa.textContent = `${Number(eaKj.toFixed(3))} kJ/mol`;
       elements.learningArrhenius.textContent = qA.toFixed(3);
       elements.learningCollision.textContent = qC.toFixed(3);
 
@@ -1521,6 +1517,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 
     function drawMainChart() {
       const canvas = elements.mainChart;
+      if (!canvas.clientWidth) return;
       const dpr = window.devicePixelRatio || 1;
       const rect = canvas.getBoundingClientRect();
       const width = Math.max(300, rect.width);
@@ -1715,7 +1712,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
         }
 
         const yMin = 20;
-        const yMax = 140;
+        const yMax = 150;
 
         for (let i = 0; i <= rows; i++) {
           const val = yMax - ((yMax - yMin) * i) / rows;
@@ -1811,102 +1808,6 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
       updateOutputs();
     }
 
-    function stepCollisionAnimation(now) {
-      const dt = Math.min(0.05, (now - animState.lastTime) / 1000);
-      animState.lastTime = now;
-
-      const canvas = elements.collisionCanvas;
-      const dpr = window.devicePixelRatio || 1;
-      const rect = canvas.getBoundingClientRect();
-      const w = Math.max(240, rect.width);
-      const h = Math.max(150, rect.height);
-
-      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
-        canvas.width = Math.round(w * dpr);
-        canvas.height = Math.round(h * dpr);
-      }
-
-      const ctx = canvas.getContext("2d");
-      ctx.save();
-      ctx.scale(dpr, dpr);
-      ctx.clearRect(0, 0, w, h);
-
-      const tempC = Number(elements.startTemperature.value);
-      const rAPm = Number(elements.moleculeARadius.value);
-      const rBPm = Number(elements.moleculeBRadius.value);
-      const mA = Number(elements.moleculeAMass.value);
-      const mB = Number(elements.moleculeBMass.value);
-      const stericP = Number(elements.stericFactor.value);
-
-      const phys = getCollisionPhysics(tempC, rAPm, rBPm, mA, mB, stericP);
-      const speedPxPerSec = Math.min(360, Math.max(45, phys.vRel * 0.14));
-
-      const radA = Math.max(12, Math.min(44, rAPm * 0.13));
-      const radB = Math.max(12, Math.min(44, rBPm * 0.13));
-      const cy = h / 2;
-
-      // Speed inversely proportional to sqrt(mass) for visual intuition
-      const totalInvSqrt = 1 / Math.sqrt(mA) + 1 / Math.sqrt(mB);
-      const vA = speedPxPerSec * ((1 / Math.sqrt(mA)) / totalInvSqrt) * 1.6;
-      const vB = speedPxPerSec * ((1 / Math.sqrt(mB)) / totalInvSqrt) * 1.6;
-
-      animState.xA += animState.dirA * vA * dt;
-      animState.xB += animState.dirB * vB * dt;
-
-      const minXA = radA + 14;
-      const maxXB = w - radB - 14;
-
-      if (animState.xA < minXA) {
-        animState.xA = minXA;
-        animState.dirA = 1;
-      }
-      if (animState.xB > maxXB) {
-        animState.xB = maxXB;
-        animState.dirB = -1;
-      }
-
-      // Check collision between A and B
-      if (animState.xB - animState.xA <= radA + radB) {
-        const mid = (animState.xA + animState.xB) / 2;
-        animState.xA = mid - (radA + radB) / 2;
-        animState.xB = mid + (radA + radB) / 2;
-        animState.dirA = -1;
-        animState.dirB = 1;
-        animState.flashTimer = 0.25;
-      }
-
-      if (animState.flashTimer > 0) {
-        animState.flashTimer = Math.max(0, animState.flashTimer - dt);
-        const midX = (animState.xA + animState.xB) / 2;
-        ctx.fillStyle = `rgba(239, 125, 50, ${animState.flashTimer * 1.6})`;
-        ctx.beginPath();
-        ctx.arc(midX, cy, Math.max(radA, radB) * 1.1, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      // Draw molecule A
-      ctx.fillStyle = "#8299A6";
-      ctx.beginPath();
-      ctx.arc(animState.xA, cy, radA, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "#FFFEFC";
-      ctx.font = "bold 12px sans-serif";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText("A", animState.xA, cy);
-
-      // Draw molecule B
-      ctx.fillStyle = "#C28F7B";
-      ctx.beginPath();
-      ctx.arc(animState.xB, cy, radB, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "#FFFEFC";
-      ctx.fillText("B", animState.xB, cy);
-
-      ctx.restore();
-      requestAnimationFrame(stepCollisionAnimation);
-    }
-
     // Event bindings
     [
       elements.startTemperature,
@@ -1960,15 +1861,15 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
       elements.startTemperature.value = DEFAULTS.startTemperature;
       elements.activationEnergy.value = DEFAULTS.activationEnergy;
       elements.tolerance.value = DEFAULTS.tolerance;
-      elements.moleculeAType.value = DEFAULTS.moleculeAType;
-      elements.moleculeBType.value = DEFAULTS.moleculeBType;
+      
+      
       elements.moleculeARadius.value = DEFAULTS.moleculeARadius;
       elements.moleculeBRadius.value = DEFAULTS.moleculeBRadius;
       elements.moleculeAMass.value = DEFAULTS.moleculeAMass;
       elements.moleculeBMass.value = DEFAULTS.moleculeBMass;
       elements.stericFactor.value = DEFAULTS.stericFactor.toFixed(2);
       elements.reactionPreset.value = DEFAULTS.reactionPreset;
-      applyReactionPreset(DEFAULTS.reactionPreset);
+      updateOutputs();
     });
 
     elements.mainChart.addEventListener("mousemove", e => {
@@ -2011,7 +1912,7 @@ document.querySelectorAll('[data-result-view]').forEach(button => {
     const key=button.dataset.resultView;
     document.querySelectorAll('[data-result-view]').forEach(b=>b.classList.toggle('active',b===button));
     document.querySelectorAll('.result-view').forEach(v=>v.classList.toggle('active',v.id===key+'View'));
-    if(['q10','k','requiredEa'].includes(key)) {
+    if(key==='requiredEa') {
       document.getElementById(key+'View').appendChild(sharedChartBody);
       activeChartType=key;
       drawMainChart();
@@ -2022,7 +1923,7 @@ document.querySelectorAll('[data-result-view]').forEach(button => {
     // Initialize
     applyReactionPreset(DEFAULTS.reactionPreset);
     updateOutputs();
-    requestAnimationFrame(stepCollisionAnimation);
+    
   
 // Experiment parameter tab switching
 document.querySelectorAll('[data-experiment-tab]').forEach(btn => {
@@ -2030,100 +1931,9 @@ document.querySelectorAll('[data-experiment-tab]').forEach(btn => {
     document.querySelectorAll('[data-experiment-tab]').forEach(b => b.classList.toggle('active', b === btn));
     document.getElementById('basicParameterTab').classList.toggle('active',btn.dataset.experimentTab==='basic');
     document.getElementById('collisionParameterTab').classList.toggle('active',btn.dataset.experimentTab==='collision');
-    document.getElementById('labParameterTab').classList.toggle('active',btn.dataset.experimentTab==='lab');
+
   });
 });
-
-// Molecular ball-and-stick visualization. Geometry is illustrative, not a reaction trajectory.
-(function animateReaction(){
- const canvas=document.getElementById('reactionCanvas');if(!canvas)return;
- const ctx=canvas.getContext('2d');
- const models={
-  CO:[[['C',-14,0],['O',14,0]],[[0,1,3]]],H2:[[['H',-12,0],['H',12,0]],[[0,1,1]]],
-  CH4:[[['C',0,0],['H',-25,-18],['H',25,-18],['H',-22,22],['H',22,22]],[[0,1,1],[0,2,1],[0,3,1],[0,4,1]]],
-  H2O:[[['O',0,-8],['H',-23,17],['H',23,17]],[[0,1,1],[0,2,1]]],
-  Na:[[['Na',0,0]],[]],Cl2:[[['Cl',-17,0],['Cl',17,0]],[[0,1,1]]],NaCl:[[['Na',-18,0],['Cl',18,0]],[[0,1,1]]],Cl:[[['Cl',0,0]],[]],
-  K:[[['K',0,0]],[]],Br2:[[['Br',-17,0],['Br',17,0]],[[0,1,1]]],KBr:[[['K',-18,0],['Br',18,0]],[[0,1,1]]],Br:[[['Br',0,0]],[]],
-  H:[[['H',0,0]],[]],NO:[[['N',-15,0],['O',15,0]],[[0,1,2]]],
-  O3:[[['O',-25,12],['O',0,-12],['O',25,12]],[[0,1,1],[1,2,2]]],
-  NO2:[[['N',0,-9],['O',-23,16],['O',23,16]],[[0,1,2],[0,2,1]]],
-  O2:[[['O',-15,0],['O',15,0]],[[0,1,2]]],OH:[[['O',-10,0],['H',16,0]],[[0,1,1]]],
-  CO2:[[['O',-28,0],['C',0,0],['O',28,0]],[[0,1,2],[1,2,2]]],
-  I2:[[['I',-19,0],['I',19,0]],[[0,1,1]]],HI:[[['H',-13,0],['I',13,0]],[[0,1,1]]]
- };
- const reactions={
-  methanation:{lhs:[['CO',1],['H2',3]],rhs:[['CH4',1],['H2O',1]],note:'催化甲烷化總反應；不是單一步驟碰撞機構。'},
-  naCl2:{lhs:[['Na',1],['Cl2',1]],rhs:[['NaCl',1],['Cl',1]]},
-  kBr2:{lhs:[['K',1],['Br2',1]],rhs:[['KBr',1],['Br',1]]},
-  hH2:{lhs:[['H',1],['H2',1]],rhs:[['H2',1],['H',1]]},
-  noO3:{lhs:[['NO',1],['O3',1]],rhs:[['NO2',1],['O2',1]]},
-  ohH2:{lhs:[['OH',1],['H2',1]],rhs:[['H2O',1],['H',1]]},
-  ohCO:{lhs:[['OH',1],['CO',1]],rhs:[['CO2',1],['H',1]]},
-  h2I2:{lhs:[['H2',1],['I2',1]],rhs:[['HI',2]]}
- };
- const palette={H:['#f9fafb','#b6c1d0'],O:['#fa5757','#a91f27'],C:['#555e70','#1f2937'],N:['#4f88ed','#1e40af'],Cl:['#58c982','#187b46'],Na:['#b29af3','#7054af'],K:['#b69df4','#7956b8'],Br:['#bb6550','#703626'],I:['#aa73c9','#683d86']};
- const radius={H:10,O:17,C:17,N:16,Cl:20,Na:21,K:23,Br:21,I:22};
- function sphere(x,y,el,scale){const r=radius[el]*scale,colors=palette[el]||palette.C;
-  const grad=ctx.createRadialGradient(x-r*.35,y-r*.40,r*.05,x+r*.18,y+r*.20,r*1.25);
-  grad.addColorStop(0,'#ffffff');grad.addColorStop(.23,colors[0]);grad.addColorStop(1,colors[1]);
-  ctx.fillStyle=grad;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
-  ctx.strokeStyle='rgba(35,48,65,.18)';ctx.lineWidth=.8;ctx.stroke();
- }
- function molecule(id,x,y,scale=1,alpha=1){const model=models[id];if(!model)return;ctx.save();ctx.globalAlpha=alpha;
-  const [atoms,bonds]=model;
-  for(const [i,j,n] of bonds){const a=atoms[i],b=atoms[j],dx=b[1]-a[1],dy=b[2]-a[2],len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len;
-   for(let q=0;q<n;q++){let off=(q-(n-1)/2)*4;ctx.beginPath();ctx.moveTo(x+(a[1]+nx*off)*scale,y+(a[2]+ny*off)*scale);ctx.lineTo(x+(b[1]+nx*off)*scale,y+(b[2]+ny*off)*scale);ctx.strokeStyle='#8997a8';ctx.lineWidth=5*scale;ctx.lineCap='round';ctx.stroke();}}
-  for(const [el,ax,ay] of atoms)sphere(x+ax*scale,y+ay*scale,el,scale);
-  ctx.restore();}
- function drawGroup(specs, w, y, phase, kind, alpha){
-  const expanded=[];for(const [id,count] of specs)for(let i=0;i<count;i++)expanded.push(id);
-  const n=expanded.length;
-  // Initial separated molecules converge on a single contact region, then products emerge there.
-  const spread=Math.min(100,(w-64)/Math.max(2,n));
-  expanded.forEach((id,i)=>{
-   const offset=(i-(n-1)/2)*spread;
-   const rowOffset=(i%2===0?-24:24);
-   const startX=w/2+offset*1.35;
-   const startY=y+rowOffset;
-   const contactX=w/2+offset*.32;
-   const contactY=y+rowOffset*.28;
-   const endX=w/2+offset*1.18;
-   const endY=y+rowOffset*.8;
-   let x,ypos;
-   if(kind==='reactant'){
-     const u=Math.max(0,Math.min(1,phase/.42));const smooth=u*u*(3-2*u);
-     x=startX+(contactX-startX)*smooth;ypos=startY+(contactY-startY)*smooth;
-   }else{
-     const u=Math.max(0,Math.min(1,(phase-.57)/.32));const smooth=u*u*(3-2*u);
-     x=contactX+(endX-contactX)*smooth;ypos=contactY+(endY-contactY)*smooth;
-   }
-   molecule(id,x,ypos,n>3?.67:.82,alpha);
-  });
- }
- let lastKey='';function draw(t){const rect=canvas.getBoundingClientRect(),w=Math.max(290,rect.width),h=230,dpr=window.devicePixelRatio||1;
-  if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr)}
-  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
-  const key=document.getElementById('reactionPreset').value,rx=reactions[key]||reactions.methanation;
-  if(key!==lastKey){lastKey=key;const note=document.getElementById('reactionAnimationNote');if(note)note.textContent=(rx.note||'球棒模型為分子結構示意，不代表實際過渡態或反應路徑。')+' 分子比例及鍵結僅用於視覺教學。';}
-  const phase=(t/7600)%1;
-  // Visible contact at 42–57% of the animation; transformation happens only after contact.
-  const reactAlpha=phase<.46?1:phase<.57?1-(phase-.46)/.11:0;
-  const prodAlpha=phase<.49?0:phase<.60?(phase-.49)/.11:1;
-  ctx.fillStyle='#173b68';ctx.font='600 14px sans-serif';ctx.textAlign='center';
-  ctx.fillText((REACTION_PRESETS[key]||REACTION_PRESETS.methanation).equation,w/2,26);
-  drawGroup(rx.lhs,w,114,phase,'reactant',reactAlpha);
-  drawGroup(rx.rhs,w,114,phase,'product',prodAlpha);
-  if(phase>.41&&phase<.60){
-    const strength=Math.sin(Math.PI*(phase-.41)/.19);
-    const glow=ctx.createRadialGradient(w/2,114,3,w/2,114,58);
-    glow.addColorStop(0,'rgba(37,99,235,'+(.18*strength)+')');glow.addColorStop(1,'rgba(37,99,235,0)');
-    ctx.fillStyle=glow;ctx.beginPath();ctx.arc(w/2,114,58,0,Math.PI*2);ctx.fill();
-  }
-  ctx.fillStyle='#53677f';ctx.font='12px sans-serif';
-  ctx.fillText(phase<.41?'反應物逐漸靠近':phase<.60?'分子接觸 → 化學計量轉換示意': '產物從接觸區分離',w/2,205);
-  requestAnimationFrame(draw);
- }requestAnimationFrame(draw);
-})();
 
     document.querySelectorAll('[data-explore]').forEach(btn=>btn.addEventListener('click',()=>{
       activeLesson=btn.dataset.explore;
@@ -2141,34 +1951,6 @@ const $=id=>document.getElementById(id);
 const temp=()=>Number($('startTemperature').value)+273.15;
 const ea=()=>Number($('activationEnergy').value)*1000;
 const steric=()=>Number($('stericFactor').value);
-let prediction=null,running=false,total=0,energetic=0,successful=0,last=0,lastEvent='';
-const cv=$('labCanvas'),cx=cv.getContext('2d');
-function collisionEvent(){
- total++;
- const enough=Math.random()<Math.exp(-ea()/(R*temp()));
- const aligned=Math.random()<steric();
- if(enough)energetic++;
- if(enough&&aligned)successful++;
- lastEvent=!enough?'能量不足：碰撞後分開':!aligned?'方向不合適：未發生反應':'有效碰撞：符合能量與取向條件';
- $('collisionCount').textContent=total;$('energeticCount').textContent=energetic;$('successCount').textContent=successful;
- $('collisionOutcome').textContent=lastEvent+'。累積有效比例：'+(100*successful/total).toFixed(1)+'%（模型隨機值）。';
-}
-function drawLab(t){
- const w=cv.width,h=cv.height;cx.clearRect(0,0,w,h);
- cx.fillStyle='#f9f8f4';cx.fillRect(0,0,w,h);
- const phase=(t%1250)/1250;const d=Math.abs(phase-.5)*210;
- function ball(x,y,color,label){cx.beginPath();cx.arc(x,y,24,0,Math.PI*2);cx.fillStyle=color;cx.fill();cx.fillStyle='#fff';cx.font='bold 14px sans-serif';cx.textAlign='center';cx.fillText(label,x,y+5)}
- ball(w/2-d,116,'#8299a6','A');ball(w/2+d,116,'#c28f7b','B');
- cx.textAlign='center';cx.fillStyle='#536760';cx.font='15px sans-serif';cx.fillText(lastEvent||'觀察分子靠近與碰撞',w/2,37);
- cx.font='12px sans-serif';cx.fillText(running?'模擬進行中':'已暫停',w/2,h-18);
- if(running&&t-last>1200){collisionEvent();last=t;}
- requestAnimationFrame(drawLab);
-}
-requestAnimationFrame(drawLab);
-$('startSimulation').addEventListener('click',()=>{running=true;last=performance.now();$('predictionFeedback').textContent=prediction==='up'?'你的預測：增加。升溫通常會提高跨越活化能門檻的機率。':prediction==='same'?'你的預測：不變。觀察升溫後模型的能量通過率是否改變。':prediction==='down'?'你的預測：減少。觀察升溫後模型的能量通過率是否改變。':'已開始模擬。你也可以先選擇預測。';});
-$('pauseSimulation').addEventListener('click',()=>running=false);
-$('resetSimulation').addEventListener('click',()=>{total=energetic=successful=0;lastEvent='';['collisionCount','energeticCount','successCount'].forEach(id=>$(id).textContent='0');$('collisionOutcome').textContent='計數已重置。';});
-document.querySelectorAll('[data-predict]').forEach(b=>b.addEventListener('click',()=>{prediction=b.dataset.predict;document.querySelectorAll('[data-predict]').forEach(x=>x.classList.toggle('selected',x===b));$('predictionFeedback').textContent='已記錄預測，按「開始模擬」觀察結果。';}));
 function setup(canvas){let ctx=canvas.getContext('2d');let w=canvas.width,h=canvas.height;ctx.clearRect(0,0,w,h);ctx.fillStyle='#fbfaf7';ctx.fillRect(0,0,w,h);return {ctx,w,h};}
 function line(ctx,x1,y1,x2,y2,color='#a4ada7',width=1){ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();}
 function label(ctx,text,x,y,color='#53615d',size=13){ctx.fillStyle=color;ctx.font=size+'px sans-serif';ctx.fillText(text,x,y);}
@@ -2211,25 +1993,37 @@ function drawDistribution(){
  ctx.fillStyle='#ea580c';ctx.fillRect(right-102,legendY,13,3);ctx.fillStyle='#1d3553';ctx.fillText((T2-273.15).toFixed(0)+'°C',right-82,legendY+5);
  $('distributionInsight').textContent='藍線：目前溫度 '+(T-273.15).toFixed(0)+'°C；橘線：升高 10°C。橫軸是每莫耳分子的平動動能（kJ/mol），不是反應進度。藍色陰影為平動能高於示意門檻 Eₐ='+E.toFixed(1)+' kJ/mol 的理想氣體分布比例（約 '+(tail*100).toPrecision(3)+'%）。此門檻比較僅作概念示範，不能直接等同 Arrhenius 因子或真實反應機率。';
 }
-function drawBarrier(){const {ctx,w,h}=setup($('barrierCanvas'));const E=ea()/1000,delta=-20, ymax=Math.max(E+20,60),base=h-80,scale=210/(ymax+25);const y=v=>base-v*scale;
- line(ctx,50,base,w-30,base);label(ctx,'反應座標 →',w/2-30,h-20);
- const pts=[];for(let i=0;i<=180;i++){let x=i/180, v=delta*x+(E+10)*Math.sin(Math.PI*x)**2;pts.push([65+x*(w-120),y(v)]);}const max=pts.reduce((a,b)=>b[1]<a[1]?b:a,pts[0]);
- ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.strokeStyle='#8299a6';ctx.lineWidth=4;ctx.stroke();
- const reactY=y(0),peakY=y(E+10+delta*.5);line(ctx,130,reactY,130,peakY,'#c28f7b',2);label(ctx,'Ea (示意)',140,(reactY+peakY)/2,'#9b6653');label(ctx,'反應物',62,reactY+22);label(ctx,'產物',w-122,y(delta)+22);label(ctx,'過渡態',max[0]-22,max[1]-12);
- $('barrierInsight').textContent='目前活化能參數為 '+E.toFixed(0)+' kJ/mol。圖中能量曲線為概念示意，並非根據實際反應的勢能面計算；ΔH 也不是實測值。';
-}
-let A=null,B=null;
-function snapshot(){let t=temp(),e=ea();return {t:t-273.15,e:e/1000,qA:calcArrheniusQ10(t-273.15,e/1000),qC:calcCollisionQ10(t-273.15,e/1000),kA:Math.exp(-e/(R*t)),kC:Math.sqrt(t/298.15)*Math.exp(-e/(R*t))};}
-function compare(){const rows=[['溫度 (°C)','t',1],['活化能 (kJ/mol)','e',1],['Arrhenius Q₁₀','qA',3],['Collision Q₁₀','qC',3],['相對 k (Arrhenius)','kA',5],['相對 k (Collision)','kC',5]];const val=(o,k,n)=>o?o[k].toFixed(n):'—';$('compareTable').innerHTML='<table><thead><tr><th>參數</th><th>實驗 A</th><th>實驗 B</th></tr></thead><tbody>'+rows.map(([name,k,n])=>'<tr><td>'+name+'</td><td>'+val(A,k,n)+'</td><td>'+val(B,k,n)+'</td></tr>').join('')+'</tbody></table>';}
-$('saveA').addEventListener('click',()=>{A=snapshot();compare()});$('saveB').addEventListener('click',()=>{B=snapshot();compare()});$('clearAB').addEventListener('click',()=>{A=B=null;compare()});
 function refresh(){drawDistribution();}
 ['startTemperature','activationEnergy','stericFactor'].forEach(id=>$(id).addEventListener('input',refresh));
 $('reactionPreset').addEventListener('change',()=>setTimeout(refresh,0));$('resetButton').addEventListener('click',()=>setTimeout(refresh,0));
 document.querySelectorAll('[data-result-view]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.resultView==='distribution')refresh();}));
 refresh();
 })();
+
+function pairPlot(id,xmin,xmax,series,opt={}){
+ const c=$(id);if(!c || !c.clientWidth)return;const w=c.clientWidth,h=c.clientHeight,d=window.devicePixelRatio||1;c.width=w*d;c.height=h*d;const g=c.getContext('2d');g.scale(d,d);
+ const l=54,r=w-14,t=18,b=h-48;const vals=series.flatMap(s=>Array.from({length:121},(_,i)=>s.f(xmin+(xmax-xmin)*i/120)));let lo=opt.q?0:Math.min(...vals),hi=Math.max(...vals,opt.q?2.2:-Infinity);if(opt.zero)lo=0;hi+=Math.max((hi-lo)*.08,.01);if(hi===lo)hi++;
+ const X=x=>l+(x-xmin)/(xmax-xmin)*(r-l),Y=y=>b-(y-lo)/(hi-lo)*(b-t);g.font='11px sans-serif';g.fillStyle='#42566e';
+ for(let i=0;i<=4;i++){let y=lo+(hi-lo)*i/4,py=Y(y);g.strokeStyle='#dbe4f0';g.beginPath();g.moveTo(l,py);g.lineTo(r,py);g.stroke();g.textAlign='right';g.fillText(y.toFixed(1),l-5,py+4);let x=xmin+(xmax-xmin)*i/4;g.textAlign='center';g.fillText(x.toFixed(0),X(x),b+18);}
+ g.textAlign='center';g.fillText(opt.xlabel||'',(l+r)/2,h-10);g.strokeStyle='#94a3b8';g.beginPath();g.moveTo(l,t);g.lineTo(l,b);g.lineTo(r,b);g.stroke();
+ function dash(x1,y1,x2,y2){g.save();g.setLineDash([5,4]);g.strokeStyle='#64748b';g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();g.restore();}
+ if(opt.q){dash(l,Y(2),r,Y(2));g.textAlign='right';g.fillText('Q₁₀ = 2',r,Y(2)-5);}
+ if(opt.current!==undefined)dash(X(opt.current),t,X(opt.current),b);
+ series.forEach((s,j)=>{g.strokeStyle=['#174879','#3C82BD'][j%2];g.lineWidth=2.5;g.beginPath();for(let i=0;i<=200;i++){let x=xmin+(xmax-xmin)*i/200;let y=s.f(x);if(i)g.lineTo(X(x),Y(y));else g.moveTo(X(x),Y(y));}g.stroke();if(opt.current!==undefined){g.fillStyle=g.strokeStyle;g.beginPath();g.arc(X(opt.current),Y(s.f(opt.current)),4,0,Math.PI*2);g.fill();}});
+}
+function refreshPairs(){const t=+elements.startTemperature.value,e=+elements.activationEnergy.value,T=cToK(t);const logA=(tc,ea)=>-ea*1000/(R*cToK(tc)*Math.LN10);const logC=(tc,ea)=>logA(tc,ea)+.5*Math.log10(cToK(tc)/298.15);const pair=(a,c)=>[{f:a},{f:c}];
+ $('tempSummary').textContent=`固定 Eₐ = ${e.toFixed(3)} kJ/mol；縱軸 log₁₀(k/kref)，各模型以同一 Eₐ、25°C 為基準。`;
+ $('eaSummary').textContent=`固定 T = ${t}°C；縱軸 log₁₀(k/kref)，各模型以同一 T、Eₐ = 0 為基準。`;
+ pairPlot('tempRate',0,200,pair(x=>logA(x,e)-logA(25,e),x=>logC(x,e)-logC(25,e)),{current:t,xlabel:'溫度 (°C)'});
+ pairPlot('tempQ',0,200,pair(x=>calcArrheniusQ10(x,e),x=>calcCollisionQ10(x,e)),{q:true,current:t,xlabel:'起始溫度 (°C)'});
+ pairPlot('eaRate',0,150,pair(x=>logA(t,x)-logA(t,0),x=>logC(t,x)-logC(t,0)),{current:e,xlabel:'Eₐ (kJ/mol)'});
+ pairPlot('eaQ',0,150,pair(x=>calcArrheniusQ10(t,x),x=>calcCollisionQ10(t,x)),{q:true,current:e,xlabel:'Eₐ (kJ/mol)'});
+ const p=getCollisionPhysics(t,+elements.moleculeARadius.value,+elements.moleculeBRadius.value,+elements.moleculeAMass.value,+elements.moleculeBMass.value,+elements.stericFactor.value);
+ pairPlot('crossPlot',0,Math.max(100,e*2.5),[{f:x=>x<=e?0:p.sigmaNm2*(1-e/x)},{f:x=>p.sigmaNm2}],{zero:true,xlabel:'相對動能 E (kJ/mol)'});
+ $('physicalRate').textContent=`幾何截面 σ = ${p.sigmaNm2.toFixed(3)} nm²；模型 k₂ = ${(p.stericP*NA*p.sigmaNm2*1e-18*p.vRel*Math.exp(-e*1000/(R*T))).toExponential(3)} m³ mol⁻¹ s⁻¹。截面圖深藍為反應截面、淺藍為幾何截面（nm²）。`;
+}
+$('solveTarget').addEventListener('click',()=>{const t=+elements.startTemperature.value,mode=$('targetMode').value,f=Math.sqrt((cToK(t)+10)/cToK(t));const e=mode==='a'?calcRequiredEaArrhenius(t):mode==='c'?calcRequiredEaCollision(t):calcRequiredEaArrhenius(t,4/(1+f));elements.activationEnergy.value=e;elements.activationEnergy.dispatchEvent(new Event('input'));$('solveStatus').textContent=`所需 Eₐ = ${e.toFixed(3)} kJ/mol；Arrhenius ${calcArrheniusQ10(t,e).toFixed(4)}，Collision ${calcCollisionQ10(t,e).toFixed(4)}。`;});
+document.querySelectorAll('input,select').forEach(x=>{x.addEventListener('input',refreshPairs);x.addEventListener('change',refreshPairs)});document.querySelectorAll('button').forEach(x=>x.addEventListener('click',()=>requestAnimationFrame(refreshPairs)));window.addEventListener('resize',refreshPairs);refreshPairs();
 </script>
 </body>
 </html>
-<style>.result-view-button.active,.experiment-tab.active,.collision-tab.active{color:#fff!important}#distributionCanvas{background:#fff!important}</style>
-目前顯示的是「Chemical_Kinetics_Collision_Distribution_Fixed-2.html」。 第 1 頁，共 8 頁
