@@ -956,7 +956,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 </div>
 <p class="small-note">數值依硬球碰撞模型計算，不代表真實反應軌跡。</p>
 <div aria-live="polite" class="lesson-insight" id="lessonInsight">調整半徑，觀察碰撞截面積如何變化。</div><div class="lesson-takeaway">核心觀念：<b>碰撞頻率增加 ≠ 每次碰撞都能反應</b>。溫度與活化能決定能量門檻，立體因子表示取向修正。</div></div>
-<article class="formula-card" style="margin-top:14px"><h3>能量依賴反應截面</h3><p class="small-note">Lecture 6，第 20–22 頁：只有中心連線方向的相對動能可用於此簡化模型。σᵣ = σ max(0, 1 − Eₐ/E)。</p><canvas class="pair-canvas" id="crossPlot"></canvas><p class="small-note">此圖為 line-of-centers 理論曲線，非實驗數據。立體因子是額外修正；harpoon reaction 的 P 可以大於 1，不能一律視為機率。</p><h3>絕對速率與倍率</h3><p class="small-note" id="physicalRate"></p><p class="small-note">固定 P、截面與質量時，它們會在 Q₁₀ 的比值中消去。</p></article></div>
+<article class="formula-card" style="margin-top:14px"><h3>絕對速率與倍率</h3><p class="small-note" id="physicalRate"></p><p class="small-note">固定 P、截面與質量時，它們會在 Q₁₀ 的比值中消去。</p></article></div>
 <!-- 實際反應 -->
 <div class="collision-tab-content" id="reactionPresetTab">
 <label class="control-label" for="reactionPreset">選擇預設反應</label><p class="small-note">反應式僅供認識反應類型，未核實的動力學參數不作為實驗預測。</p>
@@ -2019,8 +2019,7 @@ function refreshPairs(){const t=+elements.startTemperature.value,e=+elements.act
  pairPlot('eaRate',0,150,pair(x=>logA(t,x)-logA(t,0),x=>logC(t,x)-logC(t,0)),{current:e,xlabel:'Eₐ (kJ/mol)'});
  pairPlot('eaQ',0,150,pair(x=>calcArrheniusQ10(t,x),x=>calcCollisionQ10(t,x)),{q:true,current:e,xlabel:'Eₐ (kJ/mol)'});
  const p=getCollisionPhysics(t,+elements.moleculeARadius.value,+elements.moleculeBRadius.value,+elements.moleculeAMass.value,+elements.moleculeBMass.value,+elements.stericFactor.value);
- pairPlot('crossPlot',0,Math.max(100,e*2.5),[{f:x=>x<=e?0:p.sigmaNm2*(1-e/x)},{f:x=>p.sigmaNm2}],{zero:true,xlabel:'相對動能 E (kJ/mol)'});
- $('physicalRate').textContent=`幾何截面 σ = ${p.sigmaNm2.toFixed(3)} nm²；模型 k₂ = ${(p.stericP*NA*p.sigmaNm2*1e-18*p.vRel*Math.exp(-e*1000/(R*T))).toExponential(3)} m³ mol⁻¹ s⁻¹。截面圖深藍為反應截面、淺藍為幾何截面（nm²）。`;
+ $('physicalRate').textContent=`幾何截面 σ = ${p.sigmaNm2.toFixed(3)} nm²；模型 k₂ = ${(p.stericP*NA*p.sigmaNm2*1e-18*p.vRel*Math.exp(-e*1000/(R*T))).toExponential(3)} m³ mol⁻¹ s⁻¹。`;
 }
 $('solveTarget').addEventListener('click',()=>{const t=+elements.startTemperature.value,mode=$('targetMode').value,f=Math.sqrt((cToK(t)+10)/cToK(t));const e=mode==='a'?calcRequiredEaArrhenius(t):mode==='c'?calcRequiredEaCollision(t):calcRequiredEaArrhenius(t,4/(1+f));elements.activationEnergy.value=e;elements.activationEnergy.dispatchEvent(new Event('input'));$('solveStatus').textContent=`所需 Eₐ = ${e.toFixed(3)} kJ/mol；Arrhenius ${calcArrheniusQ10(t,e).toFixed(4)}，Collision ${calcCollisionQ10(t,e).toFixed(4)}。`;});
 document.querySelectorAll('input,select').forEach(x=>{x.addEventListener('input',refreshPairs);x.addEventListener('change',refreshPairs)});document.querySelectorAll('button').forEach(x=>x.addEventListener('click',()=>requestAnimationFrame(refreshPairs)));window.addEventListener('resize',refreshPairs);refreshPairs();
